@@ -9,16 +9,27 @@
   renderStudentNav(students, null);
 
   let activeId = students[0] && students[0].id;
+  const themes = JDesign.themeList();
+  let selectedSeries = 'all';
+  const filters = document.getElementById("themeSeriesFilters");
+  filters.innerHTML = JDesign.themeSeriesFilters(selectedSeries);
+  filters.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-series-filter]");
+    if (!button || button.dataset.seriesFilter === selectedSeries) return;
+    selectedSeries = button.dataset.seriesFilter;
+    for (const item of filters.querySelectorAll("button")) {
+      item.setAttribute("aria-pressed", String(item === button));
+    }
+    renderGallery();
+  });
 
   // Character catalog is shared with the child interface.
   function renderGallery() {
     const gallery = document.getElementById("themeGallery");
-    gallery.innerHTML = JDesign.themeList()
+    gallery.innerHTML = themes
+      .filter(theme => selectedSeries === 'all' || theme.series === selectedSeries)
       .map((theme) => {
-        const bannerClass = theme.bodyClass;
-        const style = {swatches:[theme.color,theme.bg,"#fff"]};
-        const { swatches, bannerBg, bannerBorder, taglineColor } = style;
-        const nameColor = "#ffffff";
+        const swatches = [theme.color, theme.bg, "#fff"];
         return `
         <div class="card theme-gallery-card">
           ${JDesign.themeArt(theme.id)}
@@ -80,16 +91,16 @@
     el.innerHTML = `
       <div class="card" style="max-width:560px;">
         <div style="margin-bottom:14px; max-width:320px;">
-          <label>專屬主題造型</label>
+          <label for="themeSelect">專屬主題造型</label>
           <select id="themeSelect">
             <option value="">無主題（標準樣式）</option>
-            ${JDesign.themeList()
-              .map((t) => {
-                const need = THEME_XP[t.id] || 0;
-                const tag = need > 0 ? `（需 ${need.toLocaleString()} XP）` : "";
-                return `<option value="${t.id}" ${student.themeId === t.id ? "selected" : ""}>${escapeHtml(t.name)}${tag}</option>`;
-              })
-              .join("")}
+            ${Object.entries(THEME_SERIES).map(([series, label]) => {
+              const options = themes.filter(theme => theme.series === series).map(theme => {
+                const tag = theme.xp ? `（需 ${theme.xp.toLocaleString()} XP）` : "";
+                return `<option value="${theme.id}" ${student.themeId === theme.id ? "selected" : ""}>${escapeHtml(theme.name)}${tag}</option>`;
+              });
+              return `<optgroup label="${escapeHtml(label)}">${options.join("")}</optgroup>`;
+            }).join("")}
           </select>
           <div class="text-faint" style="font-size:calc(11.5px * var(--font-scale, 1)); margin-top:6px; line-height:1.7;">
             括號內是孩子在「孩子模式 → 造型」自行解鎖所需的 XP 門檻。<br>

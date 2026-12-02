@@ -105,6 +105,7 @@
     Object.values(STUDENT_THEMES).forEach((t) => document.body.classList.remove(t.bodyClass));
     const theme = getStudentTheme(student && student.themeId);
     if (theme) document.body.classList.add(theme.bodyClass);
+    if (typeof AnimeScenes !== "undefined") AnimeScenes.applyPalette(document.body, theme);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", getComputedStyle(document.body).getPropertyValue("--kid-bg").trim() || "#FFF7EE");
     return theme;
@@ -305,6 +306,7 @@
   // ================================================================ 首頁
   function renderHome(ctx) {
     const s = ctx.student;
+    const activity = THEME_COPY[s.themeId]?.home;
     document.getElementById("homeAvatar").textContent = initialOf(s.name);
     document.getElementById("homeAvatar").style.background = s.color || "#4f7cff";
     document.getElementById("homeName").textContent = s.name || "";
@@ -342,9 +344,9 @@
       <div class="home-side">
       <div class="streak-hero">
         ${JDesign.companion(s,'streak')}
-        <div class="streak-flame">🔥</div>
-        <div class="streak-num">${streak.count}</div>
-        <div class="streak-label">連 續 打 卡</div>
+        ${activity ? `<div class="anime-stat-title">${escapeHtml(activity.streak)}</div>` : '<div class="streak-flame">🔥</div>'}
+        <div class="streak-num">${streak.count}${activity ? '<small> 天</small>' : ''}</div>
+        <div class="streak-label">${activity ? "連續打卡" : "連 續 打 卡"}</div>
         <div class="streak-chips">
           <div class="streak-chip">🛡️ 護盾卡 × ${streak.shields}</div>
           <div class="streak-chip">📅 累計 ${streak.totalDays} 天</div>
@@ -364,6 +366,7 @@
       <div class="kid-card growth-card">
         ${JDesign.companion(s,'growth')}
         <div class="xp-head">
+          ${activity ? `<div class="anime-stat-title">${escapeHtml(activity.growth)}</div>` : ""}
           <div class="xp-level">Lv.${lv.level} <span>${lv.title}</span></div>
           <div class="xp-total">${xp.toLocaleString()} XP</div>
         </div>
@@ -919,7 +922,7 @@
     document.getElementById("chartTabs").innerHTML = list
       .map((k) => `<button class="kid-chart-tab ${k === chartSeries ? "active" : ""}" data-series="${escapeHtml(k)}">${escapeHtml(k)}</button>`)
       .join("");
-    document.querySelectorAll("[data-series]").forEach((b) =>
+    document.querySelectorAll("#chartTabs [data-series]").forEach((b) =>
       b.addEventListener("click", () => { chartSeries = b.dataset.series; drawChartTabs(ctx); drawChart(ctx); }));
   }
   function drawChart(ctx) {
@@ -1149,10 +1152,13 @@
   };
   const THEME_ICON = { "": "🎨", zoro: "⚔️", babymonster: "🖤", galaxy: "🌌", lava: "🌋", aurora: "🌲", gold: "👑" };
 
-  function renderTheme(ctx) {
+  function renderTheme(ctx, revealSelectedSeries = false) {
+    const panel = document.getElementById("themeBody");
+    const previousScrollLeft = panel.querySelector(".theme-series-tabs")?.scrollLeft || 0;
     const xp = xpOf(ctx);
     document.getElementById("themeXp").textContent = xp.toLocaleString() + " XP";
     const cur = ctx.student.themeId || "";
+    const currentTheme = getStudentTheme(cur);
 
     const cards = THEME_ORDER.map((id) => {
       const theme = id ? getStudentTheme(id) : { name: "預設主題", tagline: "乾淨清爽的預設配色" };
@@ -1163,7 +1169,7 @@
       const unlocked = isCur || themeUnlocked(id, xp);
       const pct = need > 0 ? Math.min(100, Math.round((xp / need) * 100)) : 100;
       return `<div class="theme-card ${THEME_SWATCH[id] || ""} ${unlocked ? "" : "locked"} ${isCur ? "current" : ""}" data-series="${theme.series || 'default'}"
-                   ${unlocked ? `data-theme="${id}"` : ""}>
+                   ${unlocked ? `data-theme="${id}" role="button" tabindex="0" aria-pressed="${isCur}"` : ""}>
         ${JDesign.themeArt(id)}
         <div class="theme-card-name">${THEME_ICON[id] || "✦"} ${escapeHtml(JDesign.worlds[id]?.label || theme.name)}${unlocked ? "" : " 🔒"}</div>
         <div class="theme-card-desc">${escapeHtml(JDesign.worlds[id]?.description || theme.tagline || "")}</div>
@@ -1191,32 +1197,52 @@
       </div>`;
     }).join("");
 
-    document.getElementById("themeBody").innerHTML = `
-      <div class="kid-note">每累積 <b>1,000 XP</b>，就開啟下一位角色的世界。30 款角色造型，陪你一起成長。</div>
-      <div class="theme-series-tabs" aria-label="依系列篩選">${[['all','全部 31'],['onepiece','海賊王 10'],['stage','K-POP 女團 10'],['pokemon','寶可夢 10']].map(([id,label])=>`<button type="button" data-series-filter="${id}" aria-pressed="${selectedThemeSeries===id}">${label}</button>`).join('')}</div>
+    panel.innerHTML = `
+      <div class="kid-note theme-picker-note">
+        <span>累積 XP 就能解鎖角色。選一個系列，查看下一位角色需要的 XP。</span>
+        ${currentTheme?.series === "conan" ? `<button type="button" class="kid-pill accent" data-open-clue-scene>進入${escapeHtml(currentTheme.character)}的場景找線索</button>` : ""}
+      </div>
+      <div class="theme-series-tabs" role="group" aria-label="依系列篩選">${JDesign.themeSeriesFilters(selectedThemeSeries, true)}</div>
       <div class="theme-grid">${cards}</div>
       <div class="kid-card" style="margin-top:16px">
         <div class="kid-card-title">✨ 我的特效收藏 <small>成績達標時自動播放</small></div>
         <div class="fx-collection">${fxItems}</div>
       </div>`;
 
-    const filterThemes = () => {
-      document.querySelectorAll('.theme-card[data-series]').forEach(el=>{el.hidden=selectedThemeSeries!=='all' && el.dataset.series!==selectedThemeSeries;});
-      document.querySelectorAll('[data-series-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.seriesFilter===selectedThemeSeries)));
+    const seriesTabs = panel.querySelector(".theme-series-tabs");
+    seriesTabs.scrollLeft = previousScrollLeft;
+    const filterThemes = (revealSelected) => {
+      panel.querySelectorAll('.theme-card[data-series]').forEach(el=>{el.hidden=selectedThemeSeries!=='all' && el.dataset.series!==selectedThemeSeries;});
+      seriesTabs.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.seriesFilter===selectedThemeSeries)));
+      if (revealSelected) {
+        const tabBounds = seriesTabs.getBoundingClientRect();
+        const activeBounds = seriesTabs.querySelector('[aria-pressed="true"]').getBoundingClientRect();
+        if (activeBounds.left < tabBounds.left) seriesTabs.scrollLeft += activeBounds.left - tabBounds.left;
+        else if (activeBounds.right > tabBounds.right) seriesTabs.scrollLeft += activeBounds.right - tabBounds.right;
+      }
     };
-    filterThemes();
-    document.querySelectorAll('[data-series-filter]').forEach(el=>el.addEventListener('click',()=>{selectedThemeSeries=el.dataset.seriesFilter;filterThemes();}));
-    document.querySelectorAll("[data-theme]").forEach((el) =>
+    filterThemes(revealSelectedSeries);
+    panel.querySelector("[data-open-clue-scene]")?.addEventListener("click", () => switchTab("home"));
+    seriesTabs.querySelectorAll('button').forEach(el=>el.addEventListener('click',()=>{selectedThemeSeries=el.dataset.seriesFilter;filterThemes(true);}));
+    panel.querySelectorAll(".theme-card[data-theme]").forEach((el) => {
+      el.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (!event.repeat) el.click();
+      });
       el.addEventListener("click", async () => {
         const id = el.dataset.theme;
         try {
           await updateStudent(ctx.student.id, { themeId: id });
           ctx.student.themeId = id;
           applyTheme(ctx.student);
+          const restoreFocus = el === document.activeElement;
           renderTheme(ctx);
+          if (restoreFocus) panel.querySelector('.theme-card.current')?.focus({preventScroll:true});
           showToast("已套用主題造型 ✓");
         } catch (e) { showErrorToast(friendlyErrorMsg(e)); }
-      }));
+      });
+    });
   }
 
   function showToast(msg) {
@@ -1355,7 +1381,7 @@
     else if (activeTab === "score") renderScore(ctx);
     else if (activeTab === "dex") await renderDex(ctx);
     else if (activeTab === "wish") renderWish(ctx);
-    else if (activeTab === "theme") renderTheme(ctx);
+    else if (activeTab === "theme") renderTheme(ctx, true);
   }
 
   function renderSwitcher() {

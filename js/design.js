@@ -65,6 +65,16 @@ const JDesign = (() => {
   function themeList(){
     return Object.values(STUDENT_THEMES).sort((a,b)=>a.xp-b.xp);
   }
+  function themeSeriesFilters(selected, includeDefault = false) {
+    const themes = Object.values(STUDENT_THEMES);
+    const filters = [['all', '全部', themes.length + Number(includeDefault)]];
+    for (const [id, label] of Object.entries(THEME_SERIES)) {
+      filters.push([id, label, themes.filter(theme => theme.series === id).length]);
+    }
+    return filters.map(([id, label, count]) =>
+      `<button type="button" data-series-filter="${esc(id)}" aria-pressed="${selected === id}">${esc(label)} ${count}</button>`
+    ).join('');
+  }
   function artworkHtml(w,hero=false){
     if(w.imageMode==='photo')return photoStage(w,hero);
     if(w.imageMode==='character'){
@@ -83,15 +93,24 @@ const JDesign = (() => {
   Object.entries(typeof STUDENT_THEMES==='undefined'?{}:STUDENT_THEMES).filter(([,w])=>w.series==='stage').forEach(([id,w])=>{signatureWorlds[id]={label:w.character+' 的練習舞台',start:'每一次練習，都讓自己的光更明亮。',finish:'今天的努力值得掌聲，為自己喝采！',mark:'M5 13v6m5-11v16m6-20v24m6-20v16m5-11v6'};});
   function worldMark(id){const w=signatureWorlds[id];return w?'<svg class="signature-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+w.mark+'"/></svg>':'';}
   function taskWorld(student,done,total){
-    const id=student.themeId,theme=worlds[id],w=signatureWorlds[id]||(theme?.character?{label:theme.character+' 的成長練習',start:'把今天的小努力，變成明天的新本領。',finish:'今天的努力完成了，為自己開心一下！'}:null);if(!w)return '';
+    const id = student.themeId;
+    const theme = worlds[id];
+    const activity = typeof THEME_COPY !== 'undefined' && THEME_COPY[id]?.home;
+    const w = activity || signatureWorlds[id] || (theme?.character ? {
+      label: theme.character + ' 的成長練習',
+      start: '把今天的小努力，變成明天的新本領。',
+      finish: '今天的努力完成了，為自己開心一下！'
+    } : null);
+    if (!w) return '';
     const complete=total>0&&done===total;
     const character=companion(student,'task');
-    return '<div class="task-world task-world-'+id+(complete?' is-complete':'')+'"><div class="task-world-copy"><span class="task-world-label">'+worldMark(id)+w.label+'</span><p>'+ (complete?w.finish:w.start)+'</p><span class="world-energy" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i class="'+(total&&done/total*5>i?'lit':'')+'"></i>').join('')+'</span></div><div class="world-companion">'+character+'</div></div>';
+    return '<div class="task-world task-world-'+id+(complete?' is-complete':'')+'"><div class="task-world-copy"><span class="task-world-label">'+worldMark(id)+esc(w.label)+'</span><p>'+esc(complete?w.finish:w.start)+'</p><span class="world-energy" aria-hidden="true">'+[0,1,2,3,4].map(i=>'<i class="'+(total&&done/total*5>i?'lit':'')+'"></i>').join('')+'</span></div><div class="world-companion">'+character+'</div></div>';
   }
 
   function companion(student,slot){
     const id=student.themeId;
     if(!worlds[id]?.character||!['task','streak','growth'].includes(slot))return '';
+    if(typeof AnimeScenes !== 'undefined' && AnimeScenes.supports(worlds[id])) return AnimeScenes.companion(worlds[id], slot);
     if(worlds[id].imageMode==='photo'){
       const w=worlds[id],labels={task:'練習時間',streak:'每天一點進步',growth:'為自己喝采'};
       return `<span class="character-stage character-stage-${slot} kpop-companion" style="--stage-accent:${w.color};--stage-light:${w.light}"><img class="kpop-action" src="images/redesign/kpop-complete/${esc(w.memberId)}-${{task:"read",streak:"wave",growth:"celebrate"}[slot]}.webp" alt="${esc(w.character)} ${labels[slot]}" width="800" height="1200" loading="lazy" decoding="async"></span>`;
@@ -133,6 +152,7 @@ const JDesign = (() => {
     const title=w.label;
     const copy=typeof THEME_COPY!=='undefined'?THEME_COPY[id]:null;
     const quote=copy?encouragement(student,id,copy.quotes):w.description;
+    if(typeof AnimeScenes !== 'undefined' && AnimeScenes.supports(w)) return AnimeScenes.hero(w, student, quote);
     if(w.imageMode==='photo')return `<section class="kpop-hero" style="--stage-accent:${w.color};--stage-light:${w.light}" aria-label="${esc(w.character)} 專屬主題">
       <div class="kpop-hero-copy"><span class="kpop-eyebrow">K-POP 女團 <b>／</b> ${esc(w.group)}</span><h2>${esc(w.character)}</h2><p class="kpop-scene">${esc(w.scene)}</p><p class="kpop-intro">${esc(copy?.intro||w.description)}</p><div class="kpop-encouragement"><span>給今天的你</span><p>${esc(quote)}</p></div><span class="kpop-date">${icon('spark')}${d.day}</span></div>${photoStage(w,true)}<span class="kpop-hero-ticket" aria-hidden="true">DAILY ENCORE / YOUR OWN STAGE</span></section>`;
     if(w.artVersion==='cinema-v2')return cinemaHero(w,id,d,copy,quote);
@@ -147,15 +167,19 @@ const JDesign = (() => {
       <div class="world-copy"><div class="eyebrow">${w.en}</div><h2>${esc(title)}</h2><p class="world-intro">${esc(copy?.intro||w.description)}</p>${copy?`<div class="world-encouragement"><span class="world-encouragement-label">給今天的你</span><p>${esc(quote)}</p></div>`:''}<span class="world-date">${pose||icon('spark')}${d.day}</span></div>
     </section>`;
   }
-  function themeArt(id){const w=worlds[id]||worlds[''];return `<div class="theme-art world-${id||'default'}${w.imageMode==='photo'?' kpop-theme-art':w.artVersion==='cinema-v2'?' onepiece-cinema-art':''}">${artworkHtml(w)}${w.imageMode==='photo'?'':`<span class="theme-edition">${w.en}</span>`}</div>`;}
+  function themeArt(id){
+    const w=worlds[id]||worlds[''];
+    if(typeof AnimeScenes !== 'undefined' && AnimeScenes.supports(w)) return AnimeScenes.themeArt(w);
+    return `<div class="theme-art world-${id||'default'}${w.imageMode==='photo'?' kpop-theme-art':w.artVersion==='cinema-v2'?' onepiece-cinema-art':''}">${artworkHtml(w)}${w.imageMode==='photo'?'':`<span class="theme-edition">${w.en}</span>`}</div>`;
+  }
   function polish(){
     document.querySelectorAll('.kid-tab').forEach(el=>{const i=el.querySelector('.kid-tab-icon');if(i&&!i.dataset.drawn){const dot=i.querySelector('.kid-tab-dot');i.innerHTML=icon(el.dataset.tab);if(dot)i.append(dot);i.dataset.drawn='1';}el.setAttribute('aria-current',el.classList.contains('active')?'page':'false');});
     [['kidThemeEntryBtn','theme','主題造型'],['parentLink','parent','家長模式'],['kidLogoutBtn','logout','登出']].forEach(([id,type,label])=>{const el=document.getElementById(id);if(el&&!el.dataset.drawn){el.innerHTML=icon(type);el.setAttribute('aria-label',label);el.dataset.drawn='1';}});
     const menu={'app.html':'home','index.html':'home','students.html':'parent','rules-config.html':'rules','daily-tasks.html':'check','wishlist.html':'wish','config.html':'settings','violations.html':'rules','rules.html':'rules','themes.html':'theme','subjects.html':'rules','chart-settings.html':'score','effects.html':'spark','simulate.html':'score'};
     document.querySelectorAll('.sidebar > .nav-link').forEach(el=>{if(el.dataset.drawn)return;const label=el.textContent.trim().replace(/^[^\p{L}\p{N}]+/u,'');el.innerHTML=icon(menu[el.getAttribute('href')])+`<span>${esc(label)}</span>`;el.dataset.drawn='1';});
-    document.querySelectorAll('[data-badge],.theme-card[data-theme],.kid-task[data-task]').forEach(el=>{if(el.dataset.a11y)return;el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});el.dataset.a11y='1';});
+    document.querySelectorAll('[data-badge],.kid-task[data-task]').forEach(el=>{if(el.dataset.a11y)return;el.tabIndex=0;el.setAttribute('role','button');el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});el.dataset.a11y='1';});
     document.querySelectorAll('button[title]:not([aria-label])').forEach(b=>b.setAttribute('aria-label',b.title));
   }
   document.addEventListener('DOMContentLoaded',()=>{polish();let scheduled=false;new MutationObserver(()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;polish();});}).observe(document.body,{childList:true,subtree:true});});
-  return {worlds,themeList,icon,badge,hero,themeArt,taskWorld,companion};
+  return {worlds,themeList,themeSeriesFilters,icon,badge,hero,themeArt,taskWorld,companion};
 })();

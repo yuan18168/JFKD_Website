@@ -19,6 +19,12 @@ body:not(.kid-app) table{min-width:680px}
 body:not(.kid-app) th{background:#edf2f4;color:#465d69;position:static}
 body:not(.kid-app) td{color:#20343e}
 body:not(.kid-app) .grid>*{min-width:0}
+#themeSeriesFilters {
+  --kid-border: var(--border);
+  --kid-card: var(--bg-card);
+  --kid-dim: var(--text-dim);
+  --k-accent: var(--brand);
+}
 body:not(.kid-app) .quick-violation-fab{display:none}
 .workspace-header{display:none}
 .workspace-close{display:none}

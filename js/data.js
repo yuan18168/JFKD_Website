@@ -119,13 +119,21 @@ async function saveSubjectPresets(presets) {
 
 async function listStudents() {
   const snap = await db.collection("students").orderBy("order", "asc").get();
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return snap.docs.map(studentFromSnapshot);
 }
 
 async function getStudent(id) {
   const doc = await db.collection("students").doc(id).get();
   if (!doc.exists) return null;
-  return { id: doc.id, ...doc.data() };
+  return studentFromSnapshot(doc);
+}
+
+function studentFromSnapshot(doc) {
+  const student = { id: doc.id, ...doc.data() };
+  if (Object.hasOwn(REPLACED_STUDENT_THEMES, student.themeId)) {
+    student.themeId = REPLACED_STUDENT_THEMES[student.themeId];
+  }
+  return student;
 }
 
 async function addStudent(name) {
@@ -307,9 +315,22 @@ async function saveSiteFontScale(scale) {
 }
 
 // ------------------------------------------------------------------
-// 學生主題造型：固定的主題庫（AI 插畫及有來源記錄的官方角色素材，不使用真人肖像），
-// 在「學生名單」頁為每位學生選擇要套用哪一套；套用後只會影響該學生自己的
-// 學生紀錄頁（student.html?id=該生），全站其他頁面維持標準樣式。
+// 家長主題庫和孩子造型選單共用這份目錄。系列按下列順序顯示，
+// 系列內依 xp 排序。每位孩子的 themeId 只套用在自己的孩子模式。
+const THEME_SERIES = {
+  onepiece: "海賊王",
+  stage: "K-POP 女團",
+  pokemon: "寶可夢",
+  conan: "名偵探柯南",
+  sanrio: "三麗鷗家族"
+};
+// Previously saved selections follow the replacement with the same XP threshold.
+// Resolve on read so displaying a student never writes a preference to Firestore.
+const REPLACED_STUDENT_THEMES = Object.freeze({
+  ichigo: "pompompurin", rukia: "cinnamoroll", urahara: "pochacco", kenpachi: "kuromi",
+  aizen: "hellokitty", orihime: "pekkle", grimmjow: "mymelody", hitsugaya: "tuxedosam",
+  byakuya: "hangyodon", yoruichi: "littletwinstars"
+});
 const STUDENT_THEMES = {
   "zoro": {
     "id": "zoro",
@@ -1004,10 +1025,291 @@ const STUDENT_THEMES = {
       "streak": "poses-v1/lava-streak.webp",
       "growth": "poses-v1/lava-growth.webp"
     }
+  },
+  "conan": {
+    "id": "conan",
+    "name": "江戶川柯南 · 雨夜的米花町",
+    "character": "江戶川柯南",
+    "scene": "雨夜的米花町",
+    "series": "conan",
+    "en": "RAIN ON BEIKA STREET",
+    "color": "#254e76",
+    "bg": "#edf3f9",
+    "tagline": "雨剛停，柯南蹲在櫥窗前，仔細看著米花町的街角。",
+    "bodyClass": "theme-conan",
+    "xp": 4000,
+    "image": "anime-scenes/conan.webp"
+  },
+  "haibara": {
+    "id": "haibara",
+    "name": "灰原哀 · 阿笠博士的深夜研究室",
+    "character": "灰原哀",
+    "scene": "阿笠博士的深夜研究室",
+    "series": "conan",
+    "en": "THE MIDNIGHT LAB",
+    "color": "#346860",
+    "bg": "#edf4f0",
+    "tagline": "螢幕映亮灰原的側臉，她把今天的觀察又核對了一次。",
+    "bodyClass": "theme-haibara",
+    "xp": 7000,
+    "image": "anime-scenes/haibara.webp"
+  },
+  "ran": {
+    "id": "ran",
+    "name": "毛利蘭 · 夕照下的帝丹高中道場",
+    "character": "毛利蘭",
+    "scene": "夕照下的帝丹高中道場",
+    "series": "conan",
+    "en": "THE AFTER-SCHOOL DOJO",
+    "color": "#8b4e35",
+    "bg": "#fff1df",
+    "tagline": "道場裡安靜下來，小蘭收起架勢，凝神看向木地板。",
+    "bodyClass": "theme-ran",
+    "xp": 10000,
+    "image": "anime-scenes/ran.webp"
+  },
+  "akai": {
+    "id": "akai",
+    "name": "赤井秀一 · 港區的深夜觀測點",
+    "character": "赤井秀一",
+    "scene": "港區的深夜觀測點",
+    "series": "conan",
+    "en": "WATCH AT THE HARBOR",
+    "color": "#435871",
+    "bg": "#eef1f6",
+    "tagline": "港口的夜風掠過車窗，赤井的視線始終沒有離開碼頭。",
+    "bodyClass": "theme-akai",
+    "xp": 13000,
+    "image": "anime-scenes/akai.webp"
+  },
+  "kogoro": {
+    "id": "kogoro",
+    "name": "毛利小五郎 · 午後的毛利偵探事務所",
+    "character": "毛利小五郎",
+    "scene": "午後的毛利偵探事務所",
+    "series": "conan",
+    "en": "THE AFTERNOON CLIENT",
+    "color": "#84522e",
+    "bg": "#faf1e6",
+    "tagline": "事務所的電話剛響完，小五郎重新拉近桌上的委託書。",
+    "bodyClass": "theme-kogoro",
+    "xp": 16000,
+    "image": "anime-scenes/kogoro.webp"
+  },
+  "amuro": {
+    "id": "amuro",
+    "name": "安室透 · 波洛咖啡廳開店前",
+    "character": "安室透",
+    "scene": "波洛咖啡廳開店前",
+    "series": "conan",
+    "en": "BEFORE THE CAFE OPENS",
+    "color": "#6e603b",
+    "bg": "#faf3df",
+    "tagline": "波洛還沒掛上營業牌，安室已經注意到吧檯的一點異樣。",
+    "bodyClass": "theme-amuro",
+    "xp": 19000,
+    "image": "anime-scenes/amuro.webp"
+  },
+  "kid": {
+    "id": "kid",
+    "name": "怪盜基德 · 滿月下的鐘樓",
+    "character": "怪盜基德",
+    "scene": "滿月下的鐘樓",
+    "series": "conan",
+    "en": "THE MOONLIT CLOCK TOWER",
+    "color": "#355684",
+    "bg": "#edf2fa",
+    "tagline": "基德站在鐘面前，白色披風被高處的風輕輕揚起。",
+    "bodyClass": "theme-kid",
+    "xp": 22000,
+    "image": "anime-scenes/kid.webp"
+  },
+  "heiji": {
+    "id": "heiji",
+    "name": "服部平次 · 黃昏的道頓堀",
+    "character": "服部平次",
+    "scene": "黃昏的道頓堀",
+    "series": "conan",
+    "en": "DUSK IN DOTONBORI",
+    "color": "#176668",
+    "bg": "#ebf6f4",
+    "tagline": "道頓堀的招牌一盞盞亮起，平次靠在橋邊重新理清思緒。",
+    "bodyClass": "theme-heiji",
+    "xp": 25000,
+    "image": "anime-scenes/heiji.webp"
+  },
+  "chihaya": {
+    "id": "chihaya",
+    "name": "萩原千速 · 湘南清晨的海岸公路",
+    "character": "萩原千速",
+    "scene": "湘南清晨的海岸公路",
+    "series": "conan",
+    "en": "DAWN ON THE COAST",
+    "color": "#2d6479",
+    "bg": "#e8f5f8",
+    "tagline": "千速停好白色警用機車，望向晨霧漸散的海岸線。",
+    "bodyClass": "theme-chihaya",
+    "xp": 28000,
+    "image": "anime-scenes/chihaya.webp"
+  },
+  "vermouth": {
+    "id": "vermouth",
+    "name": "苦艾酒 · 散場後的劇院化妝間",
+    "character": "苦艾酒",
+    "scene": "散場後的劇院化妝間",
+    "series": "conan",
+    "en": "BEHIND THE CURTAIN",
+    "color": "#765169",
+    "bg": "#f7eff4",
+    "tagline": "掌聲已經遠去，苦艾酒坐進化妝鏡前最後一圈暖光。",
+    "bodyClass": "theme-vermouth",
+    "xp": 31000,
+    "image": "anime-scenes/vermouth.webp"
+  },
+  "pompompurin": {
+    "id": "pompompurin",
+    "name": "布丁狗 · 焦糖布丁廚房",
+    "character": "布丁狗",
+    "scene": "焦糖布丁廚房",
+    "series": "sanrio",
+    "en": "THE PUDDING KITCHEN",
+    "color": "#87552d",
+    "bg": "#fff5d4",
+    "tagline": "奶油香從烤箱飄出來，布丁狗扶正貝雷帽，等著第一盤布丁出爐。",
+    "bodyClass": "theme-pompompurin",
+    "xp": 5000,
+    "image": "anime-scenes/pompompurin.webp"
+  },
+  "cinnamoroll": {
+    "id": "cinnamoroll",
+    "name": "大耳狗喜拿 · 雲端咖啡露台",
+    "character": "大耳狗喜拿",
+    "scene": "雲端咖啡露台",
+    "series": "sanrio",
+    "en": "THE CLOUD CAFÉ",
+    "color": "#416f92",
+    "bg": "#eaf7ff",
+    "tagline": "雲端露台的桌布被微風吹起，喜拿張開長耳朵，端來一杯溫熱的咖啡。",
+    "bodyClass": "theme-cinnamoroll",
+    "xp": 8000,
+    "image": "anime-scenes/cinnamoroll.webp"
+  },
+  "pochacco": {
+    "id": "pochacco",
+    "name": "帕恰狗 · 晴空田徑場",
+    "character": "帕恰狗",
+    "scene": "晴空田徑場",
+    "series": "sanrio",
+    "en": "THE SUNNY TRACK",
+    "color": "#387650",
+    "bg": "#eaf6e9",
+    "tagline": "跑道邊的小旗子輕輕晃動，帕恰狗蹲下繫好鞋帶，準備跑過第一個彎。",
+    "bodyClass": "theme-pochacco",
+    "xp": 11000,
+    "image": "anime-scenes/pochacco.webp"
+  },
+  "kuromi": {
+    "id": "kuromi",
+    "name": "酷洛米 · 紫夜魔法書房",
+    "character": "酷洛米",
+    "scene": "紫夜魔法書房",
+    "series": "sanrio",
+    "en": "THE MIDNIGHT STUDY",
+    "color": "#765087",
+    "bg": "#f3eafa",
+    "tagline": "紫色窗簾旁點著一盞小燈，酷洛米在書桌前攤開她的秘密筆記。",
+    "bodyClass": "theme-kuromi",
+    "xp": 14000,
+    "image": "anime-scenes/kuromi.webp"
+  },
+  "hellokitty": {
+    "id": "hellokitty",
+    "name": "Hello Kitty · 蘋果派烘焙屋",
+    "character": "Hello Kitty",
+    "scene": "蘋果派烘焙屋",
+    "series": "sanrio",
+    "en": "THE APPLE PIE BAKERY",
+    "color": "#a14350",
+    "bg": "#fff0ee",
+    "tagline": "烘焙屋的桌上排著紅蘋果，Hello Kitty 繫好圍裙，把麵糰慢慢擀圓。",
+    "bodyClass": "theme-hellokitty",
+    "xp": 17000,
+    "image": "anime-scenes/hellokitty.webp"
+  },
+  "pekkle": {
+    "id": "pekkle",
+    "name": "貝克鴨 · 河畔踢踏舞台",
+    "character": "貝克鴨",
+    "scene": "河畔踢踏舞台",
+    "series": "sanrio",
+    "en": "THE RIVERSIDE STAGE",
+    "color": "#386c88",
+    "bg": "#eaf5f6",
+    "tagline": "河水映著木舞台，貝克鴨在舞台中央輕敲兩下腳尖，等著你加入。",
+    "bodyClass": "theme-pekkle",
+    "xp": 20000,
+    "image": "anime-scenes/pekkle.webp"
+  },
+  "mymelody": {
+    "id": "mymelody",
+    "name": "美樂蒂 · 森林野莓花園",
+    "character": "美樂蒂",
+    "scene": "森林野莓花園",
+    "series": "sanrio",
+    "en": "THE BERRY GARDEN",
+    "color": "#9d516d",
+    "bg": "#fff0f3",
+    "tagline": "野莓花在圍籬旁張開，美樂蒂捧起澆水壺，替花圃留下早晨的水珠。",
+    "bodyClass": "theme-mymelody",
+    "xp": 23000,
+    "image": "anime-scenes/mymelody.webp"
+  },
+  "tuxedosam": {
+    "id": "tuxedosam",
+    "name": "山姆企鵝 · 海風領結工坊",
+    "character": "山姆企鵝",
+    "scene": "海風領結工坊",
+    "series": "sanrio",
+    "en": "THE BOW TIE ATELIER",
+    "color": "#416995",
+    "bg": "#eef3ff",
+    "tagline": "海風掀起工作桌上的緞帶，山姆企鵝把領結攤平，仔細對齊兩邊。",
+    "bodyClass": "theme-tuxedosam",
+    "xp": 26000,
+    "image": "anime-scenes/tuxedosam.webp"
+  },
+  "hangyodon": {
+    "id": "hangyodon",
+    "name": "人魚漢頓 · 珊瑚海底劇場",
+    "character": "人魚漢頓",
+    "scene": "珊瑚海底劇場",
+    "series": "sanrio",
+    "en": "THE CORAL THEATRE",
+    "color": "#28776e",
+    "bg": "#e7f6ee",
+    "tagline": "珊瑚劇場亮起燈，漢頓在布幕後練習開場動作，泡泡一路飄向觀眾席。",
+    "bodyClass": "theme-hangyodon",
+    "xp": 29000,
+    "image": "anime-scenes/hangyodon.webp"
+  },
+  "littletwinstars": {
+    "id": "littletwinstars",
+    "name": "雙星仙子 · 星河觀測站",
+    "character": "雙星仙子",
+    "scene": "星河觀測站",
+    "series": "sanrio",
+    "en": "THE STAR OBSERVATORY",
+    "color": "#775f91",
+    "bg": "#f5effc",
+    "tagline": "觀測站的望遠鏡對準星河，Kiki 和 Lala 相約看看今晚有哪些星星。",
+    "bodyClass": "theme-littletwinstars",
+    "xp": 32000,
+    "image": "anime-scenes/littletwinstars.webp"
   }
 };
 function getStudentTheme(themeId) {
-  return STUDENT_THEMES[themeId] || null;
+  const id = Object.hasOwn(REPLACED_STUDENT_THEMES, themeId) ? REPLACED_STUDENT_THEMES[themeId] : themeId;
+  return Object.hasOwn(STUDENT_THEMES, id) ? STUDENT_THEMES[id] : null;
 }
 
 /** 原創致敬風格小圖示（純幾何線條繪製，非官方角色圖／真人肖像） */
@@ -1458,7 +1760,7 @@ async function saveParentPin(pin) {
 function themeBannerHtml(themeId, studentName, overrideTitle, overrideTagline) {
   const theme = getStudentTheme(themeId);
   if (!theme) return "";
-  if (typeof JDesign !== 'undefined') return JDesign.hero({themeId,bannerTitle:overrideTitle,bannerTagline:overrideTagline});
+  if (typeof JDesign !== 'undefined') return JDesign.hero({themeId:theme.id,bannerTitle:overrideTitle,bannerTagline:overrideTagline});
   const title = overrideTitle || `${studentName} · ${theme.name}`;
   const tagline = overrideTagline || theme.tagline;
   return `

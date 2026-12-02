@@ -1,3 +1,18 @@
+# 2026-12-02 柯南與三麗鷗完整造型發布
+
+使用者已逐一看過兩個本機預覽，確認圖片與線索，並明確授權兩個系列正式上線。主題選擇器依序為海賊王、K-POP、寶可夢、名偵探柯南、三麗鷗家族。第五組已由死神換為三麗鷗。
+
+本次透過既有的 GitHub Pages `main` 分支發布，前一版為 `a0b6845fd09d4e105e06e9cb33230427367200d8`。正式入口是[孩子首頁](https://yuan18168.github.io/JFKD_Website/app.html)與[家長主題造型](https://yuan18168.github.io/JFKD_Website/themes.html)。部署版本與線上檔案比對結果留存於本機 `_release/20261202-theme-families/`。本機設計預覽、測試素材和示範家庭資料僅供驗收。
+
+- 柯南沿用已確認的十款順序，江戶川柯南 4,000 XP，其後逐款增加 3,000 XP。每個角色有一個推理場景及一條可見線索。點中線索或用鍵盤啟動它，該角色才顯示一句解說。
+- 三麗鷗以 2026 全球總榜排序，布丁狗 5,000 XP、大耳狗喜拿 8,000、帕恰狗 11,000、酷洛米 14,000、Hello Kitty 17,000、貝克鴨 20,000、美樂蒂 23,000、山姆企鵝 26,000、人魚漢頓 29,000、雙星仙子 32,000。Kiki 和 Lala 共用一款。舊的死神選擇在讀取時對應至相同 XP 順位的三麗鷗角色，無須改寫已儲存的家庭紀錄。[三麗鷗官方總榜](https://corporate.sanrio.co.jp/en/news/20260628_03.html)
+- 二十款各有一張專屬橫圖、三張不同動作的首頁插畫、五個底部導覽道具、四個對應分頁標題和六句鼓勵語。插畫與道具存於 `images/redesign/anime-scenes/` 及 `images/redesign/family-navigation/`，動作說明與各卡文字在 `js/theme-copy.js`，導覽名稱及分頁標題在 `js/theme-navigation.js`。
+- 從網站目錄執行 `node preview/pokemon-luxe-v1/server.cjs 9184` 即可啟動本機示範。設計頁支援切換角色、逐圖放大、實際找線索，以及「體驗孩子首頁」。[三麗鷗逐角色預覽](http://127.0.0.1:9184/preview/theme-families/index.html?theme=pompompurin) · [柯南逐角色預覽](http://127.0.0.1:9184/preview/theme-families/index.html?theme=conan)
+- 本機以隔離資料確認 180 張不同素材、20 款的解鎖邊界、舊偏好讀取、各分頁圖文及柯南線索。PC 兩種尺寸使用 Edge，iPhone 16 Pro 與 iPad Air 第 5 代直橫向使用 WebKit，共 216 組角色首頁及站內頁面尺寸檢查通過，另有 30 項主要與 18 項延伸功能檢查通過。設備為模擬尺寸，正式登入、後端寫入及實機 Safari 未列入此次測試。驗證腳本 `preview/theme-families/verify.cjs`，結果與截圖在 `_qa/theme-families-20261202/`、`_qa/theme-families-site/`。
+- 後續新增主題時，逐角色完成橫圖、三動作、五個導覽圖示、四個分頁標題、角色文案及可放大的本機預覽。交付前核對所有圖片與互動，向使用者解說，依該次確認發布，並同步更新工作區的 `AGENTS.md` 及本交接。
+
+---
+
 # 2026-11-18 寶可夢華麗版發布
 
 使用者已驗收並明確授權上線；原本寶可夢素材與還原功能必須保留，海賊王和女團不改動。

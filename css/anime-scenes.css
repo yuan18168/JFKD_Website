@@ -1,0 +1,258 @@
+.kid-app .theme-picker-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+body.kid-app[data-anime-series] {
+  --kid-bg: var(--anime-paper);
+  --kid-card: color-mix(in srgb, white 86%, var(--anime-paper));
+  --kid-text: color-mix(in srgb, #17212c 86%, var(--anime-accent));
+  --kid-dim: color-mix(in srgb, #48535e 85%, var(--anime-accent));
+  --kid-faint: var(--kid-dim);
+  --kid-border: color-mix(in srgb, var(--anime-accent) 23%, white);
+  --k-accent: color-mix(in srgb, var(--anime-accent) 75%, #14202e);
+  --k-accent2: color-mix(in srgb, var(--anime-accent) 87%, #314b67);
+  --k-soft-bg: color-mix(in srgb, var(--anime-accent) 9%, white);
+  --k-soft-bg2: color-mix(in srgb, var(--anime-accent) 16%, white);
+  --k-accent-grad: linear-gradient(110deg, var(--k-accent), var(--k-accent2));
+  --theme-nav: color-mix(in srgb, #131d2d 70%, var(--anime-accent));
+  --theme-nav-text: #fff;
+  --theme-nav-muted: #e3e9f0;
+}
+
+.anime-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(200px, 1fr);
+  overflow: hidden;
+  isolation: isolate;
+  margin-bottom: 22px;
+  border: 1px solid var(--kid-border);
+  border-radius: 20px;
+  background: var(--anime-paper);
+  color: var(--kid-text);
+}
+
+.anime-scene {
+  position: relative;
+  align-self: center;
+  line-height: 0;
+}
+
+.anime-scene > .anime-scene-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.anime-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(18px, 3vw, 42px);
+}
+
+.anime-series {
+  padding-left: 9px;
+  border-left: 3px solid var(--anime-accent);
+  color: var(--k-accent);
+  font-weight: 800;
+  font-size: calc(13px * var(--font-scale, 1));
+  line-height: 1.1;
+}
+
+.anime-copy h2 {
+  margin: .42em 0 .16em;
+  font-size: calc(clamp(24px, 3vw, 44px) * var(--font-scale, 1));
+  font-weight: 900;
+  letter-spacing: -.05em;
+  line-height: 1.18;
+}
+
+.anime-hero-sanrio {
+  border-width: 2px;
+  border-radius: 26px;
+}
+.anime-hero-sanrio .anime-series {
+  border-left-style: dotted;
+  border-left-width: 5px;
+}
+
+.anime-scene-title {
+  margin: 0;
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--k-accent);
+}
+
+.anime-intro, .anime-encouragement {
+  margin: .8em 0 0;
+  font-size: calc(14px * var(--font-scale, 1));
+  line-height: 1.75;
+  color: var(--kid-dim);
+}
+.anime-encouragement { color: var(--k-accent); font-weight: 650; }
+
+.anime-clue {
+  position: absolute;
+  left: var(--clue-x);
+  top: var(--clue-y);
+  display: grid;
+  place-items: center;
+  width: clamp(44px, var(--clue-width), 125px);
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.anime-clue svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.anime-clue:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #1b2939;
+}
+
+.anime-discovery {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px clamp(16px, 2vw, 26px);
+  border-top: 1px solid var(--kid-border);
+  background: var(--kid-card);
+  font-size: calc(14px * var(--font-scale, 1));
+  line-height: 1.6;
+}
+
+.anime-invitation, .anime-answer { margin: 0; }
+.anime-invitation { display: flex; align-items: center; gap: 8px; color: var(--kid-dim); }
+.anime-invitation svg { width: 18px; flex: none; color: var(--k-accent); }
+.anime-invitation[hidden] { display: none; }
+.anime-answer { color: var(--kid-text); font-weight: 600; }
+
+.theme-grid .anime-thumbnail img, .theme-gallery-card .anime-thumbnail img {
+  object-position: 35% center;
+}
+
+/* Each slot has its own illustration. Keep the hands, props and feet in the frame. */
+.character-stage.anime-companion {
+  align-self: center;
+  isolation: isolate;
+}
+.anime-companion::before, .anime-companion::after { display: none; }
+.kid-app .character-stage.anime-companion .anime-pose {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.kid-app[data-anime-series] .task-world {
+  --stage-tint: color-mix(in srgb, var(--anime-accent) 11%, white);
+  min-height: 0;
+  background: linear-gradient(115deg, var(--kid-card) 35%, var(--stage-tint));
+  padding: clamp(10px, 1.4vw, 18px);
+  gap: clamp(8px, 1.2vw, 16px);
+  border: 1px solid var(--kid-border);
+}
+.kid-app[data-anime-series] .task-world .world-companion {
+  width: clamp(88px, 38%, 154px);
+  height: auto;
+  aspect-ratio: 5/6;
+  flex: none;
+}
+.kid-app[data-anime-series] .task-world-label {
+  font-size: calc(clamp(14px, 1.25vw, 18px) * var(--font-scale, 1));
+  line-height: 1.45;
+}
+.kid-app[data-anime-series] .task-world-copy p {
+  font-size: calc(12px * var(--font-scale, 1));
+  line-height: 1.65;
+}
+.kid-app[data-anime-series] .task-world.is-complete { border-color: var(--k-accent); }
+
+.kid-app[data-anime-series] .home-side .streak-hero,
+.kid-app[data-anime-series] .home-side .growth-card {
+  grid-template-columns: minmax(0, 1fr) minmax(82px, 42%);
+  gap: 5px 10px;
+  background: linear-gradient(125deg, var(--kid-card) 30%, var(--k-soft-bg)) !important;
+}
+.kid-app[data-anime-series] .home-side .streak-hero .anime-stat-title {
+  grid-column: 1; grid-row: 1; align-self: end;
+}
+.kid-app[data-anime-series] .streak-hero .streak-num { grid-column: 1; grid-row: 2; align-self: center; }
+.kid-app[data-anime-series] .streak-num small { font-size: .37em; font-weight: 700; }
+.kid-app[data-anime-series] .streak-hero .streak-label {
+  grid-column: 1; grid-row: 3;
+  align-self: start; margin: 0; letter-spacing: .05em;
+}
+.kid-app[data-anime-series] .home-side .character-stage-streak {
+  grid-column: 2; grid-row: 1/4;
+}
+.kid-app[data-anime-series] .home-side .anime-companion {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5/6;
+  max-height: 180px;
+}
+.kid-app[data-anime-series] .xp-head { gap: 5px; }
+.kid-app[data-anime-series] .growth-card .xp-track { margin-top: 12px; }
+.kid-app[data-anime-series] .growth-card .xp-hint { margin-top: 4px; }
+.anime-stat-title {
+  color: var(--k-accent); font-weight: 750;
+  font-size: calc(13px * var(--font-scale, 1)); line-height: 1.45;
+}
+.kid-app[data-anime-series="conan"] .task-world {
+  border-left: 4px solid var(--anime-accent); border-radius: 4px 16px 16px 4px;
+}
+.kid-app[data-anime-series="conan"] .world-energy { gap: 3px; transform: skewX(-14deg); }
+.kid-app[data-anime-series="conan"] .anime-stat-title {
+  padding-left: 8px; border-left: 3px solid var(--anime-accent);
+}
+.kid-app[data-anime-series="sanrio"] .task-world {
+  border-radius: 22px;
+  outline: 1px dashed color-mix(in srgb, var(--anime-accent) 34%, transparent);
+  outline-offset: -5px;
+}
+.kid-app[data-anime-series="sanrio"] .character-stage.anime-companion .anime-pose {
+  width: auto; height: auto;
+  max-width: 100%; max-height: 100%;
+  border: 2px solid var(--kid-card);
+  border-radius: 15px;
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--anime-accent) 16%, transparent);
+}
+.kid-app[data-anime-series="sanrio"] .world-energy { gap: 5px; width: auto; height: 8px; }
+.kid-app[data-anime-series="sanrio"] .world-energy i {
+  flex: 0 0 8px; border-radius: 50%;
+}
+.kid-app[data-anime-series="sanrio"] .anime-stat-title {
+  width: fit-content; padding: 3px 8px;
+  border-radius: 12px; background: var(--k-soft-bg2);
+}
+
+@media (max-width: 720px) {
+  .anime-hero { grid-template-columns: minmax(0, 1fr); border-radius: 16px; }
+  .anime-copy { padding: 18px 20px; }
+  .anime-copy h2 { margin-top: .28em; }
+  .anime-encouragement { margin-top: .45em; }
+}

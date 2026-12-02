@@ -32,15 +32,110 @@ const ThemeNavigation=(()=>{
  galaxy:['精神星環','M16 3a13 13 0 1 0 0 26 13 13 0 1 0 0-26ZM3 24 29 8M14 10l6 6-6 6'],
  lava:['烈焰龍','M16 2c1 9 9 9 6 16 9-6 10 13-6 13S0 14 10 13c-2 7 5 8 6-11Z']
  };
- const sets={
- onepiece:{rules:'M6 4h19v25H6zM3 4h6m-6 25h6M10 10h10m-10 6h10m-10 6h7',score:'M10 3h12v10c0 10-12 10-12 0V3ZM10 7H4v5c0 4 4 5 7 5M22 7h6v5c0 4-4 5-7 5M16 21v7m-7 1h14',wish:'M3 15h26v13H3zM3 15c0-16 26-16 26 0M3 20h26M14 17h4v6h-4z',dex:'M4 5h10l2 3 2-3h10v23H18l-2 2-2-2H4zM16 8v20'},
- stage:{rules:'M5 3h22v9c-5 0-5 8 0 8v9H5v-9c5 0 5-8 0-8zM12 9h8m-8 7h8m-8 7h8',score:'M5 29V18h5v11m3 0V10h5v19m3 0V3h5v26',wish:'M16 3l4 8 9 1-6 7 1 10-8-5-8 5 1-10-6-7 9-1z',dex:'M3 6h21v23H3zM8 2h21v23M7 12h13m-13 5h13m-13 5h8'},
- pokemon:{rules:'M5 3h22v26H5zM9 8h14M9 13h3m5 0h6M9 19l3 3 8-7',score:'M4 25h5V15H4zm10 0h5V9h-5zm10 0h5V3h-5zM3 29h27',wish:'M4 12h24v17H4zM2 7h28v6H2zM16 7v22M16 7C1 7 7-6 16 7Zm0 0c15 0 9-13 0 0Z',dex:'M5 2h22v28H5zM5 11h22M9 6h3m4 0h7M11 20a5 5 0 1 0 10 0 5 5 0 1 0-10 0Zm0 0h10'}
+ // Props follow the tab order: home, rules, score, wish, collection.
+ const propLabels = {
+   conan: ["變聲領結與眼鏡", "偵探手帳", "追蹤手錶", "足球禮盒", "指紋卷宗"],
+   haibara: ["灰原的研究員頭像", "試管紀錄板", "刻度燒瓶", "試管吊飾禮盒", "樣本收納箱"],
+   ran: ["空手道道服", "道場守則牌", "空手道獎牌", "櫻花結禮物", "黑帶展示框"],
+   akai: ["黑色針織帽", "調查筆記本", "觀測望遠鏡", "銀繩包裹", "探員裝備箱"],
+   kogoro: ["小鬍子與領帶", "委託檔案夾", "賽馬獎盃", "公事包禮盒", "偵探皮革卷宗"],
+   amuro: ["波洛咖啡杯", "點單手冊", "咖啡秤", "咖啡豆禮盒", "拿鐵食譜"],
+   kid: ["白禮帽與單片眼鏡", "月牙預告函", "銀色懷錶", "藍寶石禮盒", "寶石展示匣"],
+   heiji: ["平次的棒球帽", "大阪偵探手帳", "劍道獎座", "章魚燒風呂敷", "大阪橋梁案簿"],
+   chihaya: ["白色警用安全帽", "交通勤務紀錄板", "機車儀表", "輪胎吊飾禮盒", "騎士裝備包"],
+   vermouth: ["化裝舞會面具", "後台通行手冊", "劇院金星獎座", "香水禮盒", "易容化妝盤"],
+   pompompurin: ["貝雷帽布丁狗", "焦糖食譜", "布丁獎盃", "貝雷帽禮盒", "布丁貼紙相簿"],
+   cinnamoroll: ["大耳狗喜拿", "雲朵清單", "雲朵獎章", "雲結禮盒", "肉桂捲相簿"],
+   pochacco: ["垂耳帕恰狗", "運動訓練板", "足球獎盃", "足球禮盒", "運動員卡冊"],
+   kuromi: ["黑頭巾酷洛米", "骷髏鎖日記", "紫星獎盃", "粉黑緞帶禮盒", "蝙蝠貼紙冊"],
+   hellokitty: ["紅蝴蝶結凱蒂貓", "蘋果食譜", "蘋果獎章", "紅蝴蝶結禮物", "蘋果點點相簿"],
+   pekkle: ["貝克鴨", "踢踏舞練習清單", "舞鞋獎盃", "橘緞帶禮盒", "鴨掌舞步冊"],
+   mymelody: ["粉紅頭巾美樂蒂", "花園筆記", "花朵獎章", "野莓禮籃", "壓花圖冊"],
+   tuxedosam: ["水手帽山姆企鵝", "領結禮儀書", "帆船獎章", "水手帽禮盒", "領結收藏匣"],
+   hangyodon: ["人魚漢頓", "貝殼劇本", "珊瑚貝殼獎盃", "小章魚禮物", "海底紀念盒"],
+   littletwinstars: ["雙星仙子", "月牙星圖", "流星獎章", "雙色星星禮物", "星空收藏冊"]
  };
- const svg=p=>'<svg class="ui-icon theme-nav-glyph" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>';
- function refresh(){const nav=document.querySelector('.kid-tabbar');if(!nav)return;const id=Object.keys(marks).find(id=>document.body.classList.contains('theme-'+id)),w=id&&STUDENT_THEMES[id];nav.dataset.world=id||'';nav.dataset.series=w?.series||'';nav.dataset.props=Boolean(id&&w)?'true':'false';
- nav.querySelectorAll('.kid-tab').forEach(tab=>{const el=tab.querySelector('.kid-tab-icon'),key=id||'default';if(el.dataset.navTheme===key)return;const dot=el.querySelector('.kid-tab-dot');el.innerHTML=w?.series==='stage'?'<img class="nav-prop kpop-prop" src="images/redesign/kpop-navigation/'+w.memberId+'-'+tab.dataset.tab+'.webp" alt="" aria-hidden="true" width="48" height="48">':nav.dataset.props==='true'?'<img class="nav-prop" src="images/redesign/navigation-v2/'+id+'-'+tab.dataset.tab+'.webp" alt="" aria-hidden="true" width="48" height="48">':w?svg(tab.dataset.tab==='home'?marks[id][1]:sets[w.series][tab.dataset.tab]):JDesign.icon(tab.dataset.tab);if(dot)el.append(dot);el.dataset.navTheme=key;el.dataset.drawn='1';});
+
+ const pageKeys = ['rules', 'score', 'wish', 'dex'];
+ const pageTitles = {
+   conan: ['少年偵探守則','案件成績簿','米花町許願池','偵探證物圖鑑'],
+   haibara: ['研究室規矩','實驗成績紀錄','研究員的許願瓶','樣本收藏圖鑑'],
+   ran: ['道場規矩','空手道成績簿','道場許願箋','黑帶成就圖鑑'],
+   akai: ['探員行動守則','觀測成績表','港區許願清單','裝備收藏圖鑑'],
+   kogoro: ['事務所規矩','委託成績簿','名偵探許願箱','結案收藏圖鑑'],
+   amuro: ['波洛值班守則','咖啡師成績單','波洛許願單','咖啡食譜圖鑑'],
+   kid: ['月下魔術守則','魔術演出成績','月光寶石許願盒','寶石收藏圖鑑'],
+   heiji: ['大阪偵探守則','推理成績簿','道頓堀許願池','大阪案件圖鑑'],
+   chihaya: ['海岸巡邏守則','騎士成績表','海風許願站','巡邏徽章圖鑑'],
+   vermouth: ['後台規矩','劇院演出成績','銀幕許願盒','舞台道具圖鑑'],
+   pompompurin: ['布丁廚房守則','甜點師成績簿','焦糖許願罐','布丁食譜圖鑑'],
+   cinnamoroll: ['雲朵咖啡守則','雲端成績單','彩虹許願池','雲朵點心圖鑑'],
+   pochacco: ['運動場規矩','跑道成績表','終點許願站','運動收藏圖鑑'],
+   kuromi: ['魔法書房守則','紫夜魔法成績','酷洛米許願盒','魔法收藏圖鑑'],
+   hellokitty: ['烘焙屋規矩','蘋果派成績單','紅蝴蝶結許願盒','蘋果食譜圖鑑'],
+   pekkle: ['舞台排練守則','踢踏舞成績單','河畔許願池','踢踏舞步圖鑑'],
+   mymelody: ['野莓花園守則','園丁成績簿','林間許願籃','森林壓花圖鑑'],
+   tuxedosam: ['領結工坊守則','紳士成績簿','海風許願盒','領結收藏圖鑑'],
+   hangyodon: ['海底劇場守則','珊瑚舞台成績','貝殼許願池','海底紀念圖鑑'],
+   littletwinstars: ['觀星守則','星河成績冊','流星許願池','雙星觀測圖鑑']
+ };
+
+ function propPath(theme, destination) {
+   if (propLabels[theme.id]) return 'images/redesign/family-navigation/' + theme.id + '-' + destination + '.webp';
+   if (theme.series === 'stage') return 'images/redesign/kpop-navigation/' + theme.memberId + '-' + destination + '.webp';
+   return 'images/redesign/navigation-v2/' + theme.id + '-' + destination + '.webp';
  }
- document.addEventListener('DOMContentLoaded',()=>{refresh();new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['class']});});
- return {marks,refresh};
+
+ function propImage(src, className) {
+   const image = document.createElement('img');
+   image.src = src;
+   image.alt = '';
+   image.className = className;
+   image.width = image.height = 48;
+   return image;
+ }
+
+ function refresh() {
+   const nav = document.querySelector('.kid-tabbar');
+   if (!nav) return;
+   const theme = Object.values(STUDENT_THEMES).find(t => document.body.classList.contains(t.bodyClass));
+   const hasProps = Boolean(theme && (marks[theme.id] || propLabels[theme.id]));
+   const key = theme?.id || 'default';
+   nav.dataset.world = theme?.id || '';
+   nav.dataset.series = theme?.series || '';
+   nav.dataset.props = String(hasProps);
+   for (const tab of nav.querySelectorAll('.kid-tab')) {
+     const icon = tab.querySelector('.kid-tab-icon');
+     if (icon.dataset.navTheme === key) continue;
+     const dot = icon.querySelector('.kid-tab-dot');
+     if (hasProps) {
+       const style = theme.series === 'stage' ? 'nav-prop kpop-prop' : 'nav-prop';
+       icon.replaceChildren(propImage(propPath(theme, tab.dataset.tab), style));
+     } else {
+       icon.innerHTML = JDesign.icon(tab.dataset.tab);
+     }
+     if (dot) icon.append(dot);
+     icon.dataset.navTheme = key;
+     icon.dataset.drawn = '1';
+   }
+   for (const header of document.querySelectorAll('[data-page-prop]')) {
+     if (header.dataset.navTheme === key) continue;
+     const title = header.nextElementSibling;
+     if (!title.dataset.defaultTitle) title.dataset.defaultTitle = title.textContent;
+     if (theme && propLabels[theme.id]) {
+       header.replaceChildren(propImage(propPath(theme, header.dataset.pageProp), 'kid-page-art'));
+       title.textContent = pageTitles[theme.id][pageKeys.indexOf(header.dataset.pageProp)];
+     } else {
+       header.textContent = header.dataset.defaultIcon;
+       title.textContent = title.dataset.defaultTitle;
+     }
+     header.dataset.navTheme = key;
+   }
+ }
+ document.addEventListener('DOMContentLoaded', () => {
+   if (!document.querySelector('.kid-tabbar')) return;
+   refresh();
+   new MutationObserver(refresh).observe(document.body, {attributes:true, attributeFilter:['class']});
+ });
+ return {marks, propLabels, pageTitles, propPath, refresh};
 })();

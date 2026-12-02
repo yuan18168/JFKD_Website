@@ -1,4 +1,47 @@
 /* Character emblems + three semantic icon families; five familiar destinations. */
+body.kid-app[data-anime-series] .kid-tabbar[data-series="conan"][data-props="true"] {
+  --prop-base: color-mix(in srgb, var(--anime-accent) 30%, #17232a);
+  --prop-rim: color-mix(in srgb, var(--anime-accent) 35%, #cebb93);
+  --prop-highlight: #e1d2ac;
+  --prop-glow: #eacf9670;
+  --prop-label: #fff5df;
+  --prop-surface: repeating-linear-gradient(130deg, transparent 0 11px, #fff1cc08 11px 12px),
+    linear-gradient(110deg, var(--prop-base), color-mix(in srgb, var(--anime-accent) 57%, #16222c));
+  border-radius: 12px 22px;
+}
+body.kid-app[data-anime-series] .kid-tabbar[data-series="sanrio"][data-props="true"] {
+  --prop-base: var(--anime-paper);
+  --prop-rim: color-mix(in srgb, var(--anime-accent) 60%, white);
+  --prop-highlight: white;
+  --prop-glow: color-mix(in srgb, var(--anime-accent) 38%, transparent);
+  --prop-label: color-mix(in srgb, var(--anime-accent) 40%, #342333);
+  --prop-surface: radial-gradient(circle at 4px 4px, #ffffffbd 1.7px, transparent 2px),
+    linear-gradient(115deg, white, var(--anime-paper) 35%, color-mix(in srgb, var(--anime-accent) 18%, white));
+  background-size: 13px 13px, auto;
+  border-radius: 25px;
+  box-shadow: inset 0 0 0 3px #fffc, 0 5px 18px #49293a29;
+}
+body.kid-app[data-anime-series] .kid-tabbar[data-series="sanrio"] .kid-tab-label {
+  text-shadow: none;
+}
+body.kid-app[data-anime-series] .kid-tabbar[data-series="sanrio"] .kid-tab:focus-visible {
+  outline-color: var(--prop-label);
+}
+body.kid-app[data-anime-series] .kid-topbar:has(.kid-page-prop) {
+  border-block-end: 2px solid var(--kid-border);
+  padding-block-end: 10px;
+}
+body.kid-app[data-anime-series] .kid-title:has(.kid-page-prop) {
+  display: inline-flex;
+  gap: .4em;
+  align-items: center;
+}
+.kid-page-art {
+  display: block;
+  width: clamp(37px, 5vw, 52px);
+  height: auto;
+  filter: drop-shadow(0 2px 1px #352e3125);
+}
 body.kid-app .kid-tabbar[data-world]:not([data-world=""]){height:78px;padding:7px 8px 6px;border:1px solid var(--theme-nav-muted);border-top:3px solid var(--nav-trim);border-radius:var(--nav-radius);background-color:var(--theme-nav);background-image:var(--nav-texture);background-size:var(--nav-texture-size,auto);box-shadow:0 5px 0 var(--theme-shadow),0 12px 30px #18203030;overflow:visible}
 body.kid-app .kid-tabbar[data-world]:not([data-world=""]) .kid-tab{min-height:59px;gap:3px;border-radius:var(--nav-tab-radius);color:var(--theme-nav-text);position:relative;isolation:isolate}
 body.kid-app .kid-tabbar[data-world]:not([data-world=""]) .kid-tab-icon{width:30px;height:29px;display:grid;place-items:center;border:1px solid #ffffff36;border-radius:var(--nav-icon-radius);background:#ffffff0c;transform:none}
